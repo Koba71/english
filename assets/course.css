@@ -1,0 +1,269 @@
+/* course.css — общий стиль курса «Разговорный английский».
+   Подключается из каждого урока: <link rel="stylesheet" href="../assets/course.css"> */
+
+:root{
+  --ink:#1c1a17;
+  --paper:#fbfaf7;
+  --card:#ffffff;
+  --accent:#0b5394;
+  --accent-soft:#e8f0fb;
+  --good:#1b7a3d;
+  --good-soft:#e7f4ec;
+  --bad:#b3261e;
+  --bad-soft:#fceae8;
+  --muted:#75706a;
+  --rule:#ddd8cf;
+  --hl:#fff3c2;
+}
+
+*{box-sizing:border-box}
+html{font-size:17px}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:Georgia,'Times New Roman',serif;
+  line-height:1.65;
+}
+main{max-width:760px;margin:0 auto;padding:2.2rem 1.25rem 5rem}
+
+/* ---------- шапка ---------- */
+header.course{
+  border-bottom:2px solid var(--ink);
+  padding-bottom:.9rem;
+  margin-bottom:2rem;
+}
+header.course .kicker{
+  font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);font-weight:bold;
+}
+header.course h1{
+  font-size:1.9rem;line-height:1.25;margin:.35rem 0 .3rem;
+}
+header.course .goal{color:var(--muted);font-style:italic;margin:0}
+
+/* ---------- секции ---------- */
+section{margin:2.4rem 0}
+h2{
+  font-size:1.25rem;margin:0 0 .4rem;
+  display:flex;align-items:baseline;gap:.55rem;
+}
+h2 .step{
+  font-size:.75rem;background:var(--ink);color:var(--paper);
+  border-radius:999px;padding:.14rem .6rem;white-space:nowrap;
+  transform:translateY(-2px);
+}
+section>p.lead{margin-top:0}
+hr.sep{border:none;border-top:1px solid var(--rule);margin:2.4rem 0}
+
+/* ---------- английские фразы ---------- */
+.en{
+  font-family:Georgia,serif;
+  background:linear-gradient(transparent 58%, var(--hl) 58%);
+  padding:0 .1em;
+  font-weight:600;
+}
+.ru{color:var(--muted)}
+
+/* ---------- карточки-чанки ---------- */
+.chunk{
+  background:var(--card);
+  border:1px solid var(--rule);
+  border-left:4px solid var(--accent);
+  border-radius:8px;
+  padding:.9rem 1.1rem;
+  margin:.8rem 0;
+  box-shadow:0 1px 3px rgba(28,26,23,.05);
+}
+.chunk .en{font-size:1.12rem}
+.chunk .ru{display:block;margin-top:.2rem;font-style:italic}
+.chunk .note{display:block;margin-top:.4rem;font-size:.88rem;color:var(--muted)}
+
+/* ---------- кнопки ---------- */
+button{
+  font-family:inherit;font-size:.95rem;
+  cursor:pointer;border-radius:8px;
+  border:1px solid var(--rule);
+  background:var(--card);color:var(--ink);
+  padding:.42rem .85rem;
+  transition:background .15s,border-color .15s,transform .05s;
+}
+button:hover{background:var(--accent-soft);border-color:var(--accent)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.55;cursor:default}
+
+.speak-btn{
+  font-size:1.05rem;padding:.15rem .5rem;
+  border-radius:999px;
+  background:var(--accent-soft);border-color:var(--accent);
+}
+
+/* плавающая кнопка «Стоп» — видна только во время воспроизведения */
+.speak-stop{
+  position:fixed;right:1.1rem;bottom:1.1rem;z-index:50;
+  display:none;box-shadow:0 2px 8px rgba(28,26,23,.25);
+  background:var(--ink);color:var(--paper);border-color:var(--ink);
+  padding:.5rem 1rem;
+}
+.speak-stop.on{display:block}
+.speak-stop:hover{background:#3a3733;border-color:#3a3733}
+
+/* ---------- совет / примечание ---------- */
+.tipbox{
+  background:var(--accent-soft);
+  border-radius:8px;padding:.85rem 1rem;
+  margin:1rem 0;font-size:.95rem;
+}
+.tipbox b:first-child{color:var(--accent)}
+
+/* ---------- конструктор фраз ---------- */
+.builder{
+  background:var(--card);border:1px dashed var(--accent);
+  border-radius:10px;padding:1rem 1.1rem;margin:1rem 0;
+}
+.builder label{display:block;font-size:.85rem;color:var(--muted);margin:.6rem 0 .15rem}
+.builder input,.builder select{
+  font-family:inherit;font-size:1rem;
+  padding:.4rem .55rem;border:1px solid var(--rule);border-radius:6px;
+  background:#fff;width:100%;max-width:340px;
+}
+.builder .result{
+  margin-top:1rem;padding:.9rem 1rem;
+  background:var(--good-soft);border-radius:8px;
+}
+.builder .result .en{background:none;font-size:1.15rem}
+
+/* ---------- квиз ---------- */
+.quiz-q{
+  background:var(--card);border:1px solid var(--rule);border-radius:10px;
+  padding:.9rem 1.05rem;margin:.9rem 0;
+}
+.quiz-q-text{margin-bottom:.6rem}
+.quiz-num{
+  display:inline-block;background:var(--ink);color:var(--paper);
+  border-radius:999px;font-size:.75rem;padding:.05rem .55rem;margin-right:.35rem;
+}
+.quiz-opts{display:flex;flex-direction:column;gap:.45rem}
+.quiz-opt{text-align:left}
+.quiz-opt.correct{background:var(--good-soft);border-color:var(--good);font-weight:bold}
+.quiz-opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.quiz-why{margin-top:.6rem;font-size:.92rem}
+.quiz-why.good{color:var(--good)}
+.quiz-why.bad{color:var(--bad)}
+.quiz-score{
+  margin-top:1rem;font-size:1.05rem;font-weight:bold;color:var(--accent);
+}
+
+/* ---------- проверка микрофоном ---------- */
+.say-check{
+  background:var(--card);border:1px solid var(--rule);border-radius:10px;
+  padding:.9rem 1.05rem;margin:.9rem 0;
+}
+.say-check .phrase{font-size:1.1rem;font-weight:600}
+.say-check .controls{display:flex;gap:.5rem;margin-top:.6rem;flex-wrap:wrap}
+.say-check .status{margin-top:.55rem;font-size:.95rem}
+.say-check .status.ok{color:var(--good);font-weight:bold}
+.say-check .status.err{color:var(--bad)}
+.say-check .heard{margin-top:.3rem;font-size:.9rem;color:var(--muted)}
+.say-check .mode{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:.15rem}
+.say-check audio{margin-top:.55rem;width:100%}
+
+/* ---------- источник и футер ---------- */
+.source{
+  background:var(--card);border:1px solid var(--rule);border-radius:10px;
+  padding:1rem 1.1rem;margin:1.5rem 0;
+}
+.source .tag{
+  font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);font-weight:bold;
+}
+.askme{
+  background:var(--hl);border-radius:8px;padding:.85rem 1rem;margin:1.5rem 0;
+  font-size:.95rem;
+}
+footer.course{
+  margin-top:3rem;border-top:1px solid var(--rule);padding-top:1rem;
+  font-size:.9rem;color:var(--muted);
+  display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+}
+footer.course a{color:var(--accent)}
+
+a{color:var(--accent)}
+.footnote{font-size:.85rem;color:var(--muted)}
+
+/* ---------- панель выбора голоса ---------- */
+.voice-gear{
+  position:fixed;left:1.1rem;bottom:1.1rem;z-index:50;
+  box-shadow:0 2px 8px rgba(28,26,23,.2);
+  background:var(--card);
+}
+.voice-panel{
+  position:fixed;left:1.1rem;bottom:4.4rem;z-index:60;
+  width:min(340px,calc(100vw - 2.2rem));max-height:65vh;overflow:auto;
+  background:var(--card);border:1px solid var(--rule);border-radius:12px;
+  box-shadow:0 8px 24px rgba(28,26,23,.18);
+  padding:.9rem 1rem;display:none;font-size:.92rem;
+}
+.voice-panel.on{display:block}
+.voice-panel .vtitle{font-weight:bold;display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem}
+.voice-panel .vclose{padding:.05rem .45rem;border-radius:999px}
+.voice-panel .vlist{margin:.3rem 0 .7rem}
+.voice-panel .vopt{display:block;width:100%;text-align:left;margin:.22rem 0;font-size:.88rem}
+.voice-panel .vopt.active{background:var(--good-soft);border-color:var(--good);font-weight:bold}
+.voice-panel .rate-row{display:flex;align-items:center;gap:.5rem;margin:.4rem 0 .6rem}
+.voice-panel .rate-row input[type=range]{flex:1}
+.voice-panel .vnote{color:var(--muted);font-size:.8rem;margin-top:.45rem}
+
+/* ---------- диалог-тренажёр ---------- */
+.dt{margin:1rem 0}
+.dt-box{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:1rem 1.1rem}
+.dt-head{font-weight:bold;display:flex;justify-content:space-between;gap:.5rem;margin-bottom:.7rem;flex-wrap:wrap}
+.dt-dots{font-size:.9rem;color:var(--accent);letter-spacing:.15em;white-space:nowrap}
+.dt-q{background:var(--accent-soft);border-radius:14px 14px 14px 4px;padding:.6rem .95rem;display:inline-block;margin-bottom:.75rem;font-weight:600}
+.dt-q .speak-btn{margin-left:.4rem}
+.dt-opts{display:flex;flex-direction:column;gap:.45rem}
+.dt-opt{text-align:left}
+.dt-opt.ok{background:var(--good-soft);border-color:var(--good);font-weight:bold}
+.dt-opt.no{background:var(--bad-soft);border-color:var(--bad)}
+.dt-why{margin-top:.65rem;font-size:.92rem;min-height:1.3em}
+.dt-why.ok{color:var(--good)}
+.dt-why.no{color:var(--bad)}
+.dt-start{font-size:1.05rem;margin-bottom:.6rem}
+
+/* ---------- перевод слова по наведению (word-hover.js) ---------- */
+span.w{
+  border-bottom:1px dotted rgba(11,83,148,.55);
+  cursor:help;
+}
+span.w:hover{background:var(--accent-soft)}
+.wtip{
+  position:fixed;left:0;top:0;z-index:70;
+  background:var(--ink);color:var(--paper);
+  font-size:.85rem;line-height:1.35;font-weight:normal;
+  padding:.32rem .6rem;border-radius:7px;
+  box-shadow:0 3px 10px rgba(28,26,23,.3);
+  opacity:0;pointer-events:none;
+  transition:opacity .08s;max-width:min(320px,80vw);
+}
+.wtip.on{opacity:1}
+
+/* ---------- главная курса (index.html) ---------- */
+a.lesson-card{
+  display:block;text-decoration:none;color:inherit;margin:.8rem 0;
+  background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);
+  border-radius:8px;padding:.9rem 1.1rem;box-shadow:0 1px 3px rgba(28,26,23,.05);
+}
+a.lesson-card:hover{background:var(--accent-soft)}
+.lesson-card .num{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:bold}
+.lesson-card .t{font-size:1.12rem;font-weight:600;margin:.2rem 0 .1rem}
+.lesson-card .d{color:var(--muted);font-size:.9rem}
+
+/* ---------- печать ---------- */
+@media print{
+  body{background:#fff}
+  main{max-width:100%;padding:0}
+  button,.say-check .controls,.speak-stop,.voice-gear,.voice-panel,.wtip{display:none}
+  span.w{border-bottom:none}
+  .chunk,.quiz-q,.say-check,.source{border:1px solid #999;box-shadow:none;break-inside:avoid}
+  section{margin:1.2rem 0}
+}

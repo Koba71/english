@@ -1,0 +1,21 @@
+# Публикуются только уроки (lessons/), шпаргалка (reference/), стили/виджеты
+# (assets/) и озвучка (audio/) + index.html. Всё ниже — только для себя:
+
+# личные записи преподавателя и ученика
+NOTES.md
+MISSION.md
+RESOURCES.md
+learning-records/
+
+# инструменты локальной машины
+tools/
+start-lesson.bat
+diagnose.html
+
+# сторонние защищённые авторским правом материалы (Read Write Inc. Phonics)
+rwi_*.pdf
+
+# служебное
+*.pyc
+__pycache__/
+.DS_Store
