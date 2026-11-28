@@ -97,7 +97,7 @@
     var fails = 0;
 
     mic.addEventListener('click', function () {
-      if (!SR) { switchToRecorder(box, phrase, 'Автопроверка не поддерживается этим браузером — режим записи.'); return; }
+      if (!SR) { switchToRecorder(box, phrase, 'Автопроверка распознаванием работает в Chrome (Android и компьютер). Здесь — режим записи: скажите фразу, запишите и сравните с образцом 🔊.'); return; }
 
       ui.status.className = 'status';
       ui.status.textContent = 'Проверяю микрофон…';
@@ -122,7 +122,7 @@
       }).catch(function (e) {
         clearTimeout(permTimer);
         ui.status.className = 'status err';
-        ui.status.textContent = 'Нет доступа к микрофону (' + (e && e.name || 'ошибка') + '). Разрешите: иконка слева от адресной строки → Микрофон → Разрешить — и нажмите кнопку снова.';
+        ui.status.textContent = 'Нет доступа к микрофону (' + (e && e.name || 'ошибка') + '). Разрешите: иконка слева от адресной строки → Микрофон → Разрешить — и нажмите кнопку снова. На iPhone: Настройки → Safari → Микрофон.';
       });
 
       function startRecognition() {
@@ -256,7 +256,7 @@
         mr.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
         mr.onstop = function () {
           stream.getTracks().forEach(function (t) { t.stop(); });
-          var blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+          var blob = new Blob(chunks, { type: mr.mimeType || (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 'audio/webm') });
           ui.extra.innerHTML = '';
           var player = document.createElement('audio');
           player.controls = true;
