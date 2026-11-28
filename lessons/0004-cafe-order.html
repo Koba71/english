@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 4 · I'd like a coffee — заказ в кафе</title>
+<link rel="stylesheet" href="../assets/course.css?v=3">
+</head>
+<body>
+<main>
+
+<header class="course">
+  <div class="kicker">Разговорный английский · Урок 4</div>
+  <h1>I'd like a coffee — заказ в кафе без паники</h1>
+  <p class="goal">Через 15 минут вы закажете завтрак в любой кофейне: от «что вам?» до «счёт, пожалуйста».</p>
+</header>
+
+<section>
+  <p class="lead"><b>Зачем это вам.</b> Из миссии: путешествие полностью на английском. Самый частый диалог поездки — заказ: кафе, аэропорт, отель. Хорошая новость: это самый «заучиваемый» диалог из всех — весь заказ строится на одной вежливой формуле. Сегодня вы её получите: <span class="en" data-say="I'd like">I'd like</span> — «я хотел(а) бы». Одна форма — и бариста, и официант, и рецепция отеля.</p>
+</section>
+
+<section>
+  <h2><span class="step">Шаг 1</span> Разминка — 2 минуты</h2>
+  <p class="lead">Сначала проверим <a href="0003-work-call.html">урок 3</a> — созвон. Отвечайте по памяти.</p>
+  <div id="quiz-warm"></div>
+</section>
+
+<section>
+  <h2><span class="step">Шаг 2</span> Послушайте — 3 минуты</h2>
+  <p class="lead">Нажимайте 🔊 на каждой карточке по 2–3 раза. Весь заказ в кафе — эти 7 карточек.</p>
+
+  <div class="chunk">
+    <span class="en" data-say="I'd like a coffee, please.">I'd like a coffee, please.</span>
+    <span class="ru">Я хотел(а) бы кофе, пожалуйста.</span>
+    <span class="note">Главная формула заказа. <b>I'd like</b> = «я бы хотел» — вежливо и везде: кафе, отель, такси. Не говорите «I want» — это «я хочу», звучит требовательно.</span>
+  </div>
+  <div class="chunk">
+    <span class="en" data-say="Could I have the menu, please?">Could I have the menu, please?</span>
+    <span class="ru">Можно мне меню, пожалуйста?</span>
+    <span class="note">Тот же заказ, другой шаблон: «Could I have + что». menu — как в русском «меню».</span>
+  </div>
+  <div class="chunk">
+    <span class="en" data-say="For here or to go?">For here or to go?</span> →
+    <span class="en" data-say="To go, please.">To go, please.</span>
+    <span class="ru">Здесь или с собой? → С собой, пожалуйста.</span>
+    <span class="note">Спросят вас — вы уже знаете ответ. «С собой» = <b>to go</b>. Если на месте — «For here, please.»</span>
+  </div>
+  <div class="chunk">
+    <span class="en" data-say="Anything else?">Anything else?</span> →
+    <span class="en" data-say="No, that's all, thanks.">No, that's all, thanks.</span>
+    <span class="ru">Что-нибудь ещё? → Нет, это всё, спасибо.</span>
+    <span class="note">Заканчивает любой заказ. «That's all» = «это всё» — и вам сразу посчитают сумму.</span>
+  </div>
+  <div class="chunk">
+    <span class="en" data-say="How much is it?">How much is it?</span>
+    <span class="ru">Сколько это стоит?</span>
+    <span class="note">how much — вопрос про цену (how many — про количество штук).</span>
+  </div>
+  <div class="chunk">
+    <span class="en" data-say="Can I pay by card?">Can I pay by card?</span>
+    <span class="ru">Можно заплатить картой?</span>
+    <span class="note">pay by card = «платить картой». Отвечают обычно «Sure» («конечно») или «Cash only» («только наличные»).</span>
+  </div>
+  <div class="chunk">
+    <span class="en" data-say="The bill, please.">The bill, please.</span>
+    <span class="ru">Счёт, пожалуйста.</span>
+    <span class="note">В британском английском счёт — <b>bill</b>; в США скажут «the check, please» — то же самое.</span>
+  </div>
+
+  <div class="tipbox">
+    <b>Произношение:</b> <span class="en" data-say="I'd like">I'd like</span> звучит слитно [aɪd laɪk] «айд лайк» — 'd почти не слышно. Не путайте: <b>I'd like</b> a coffee = «я бы хотел кофе», I like coffee = «я люблю кофе». Разница в одну запятую жизни!
+  </div>
+
+  <p class="lead" style="margin-top:1.4rem"><b>Ваш заказ.</b> Соберите то, что возьмёте сегодня, — и озвучка произнесёт это целиком.</p>
+
+  <div class="builder" id="builder">
+    <label for="f-drink">Напиток</label>
+    <select id="f-drink">
+      <option>coffee</option><option>tea</option><option>juice</option><option>water</option>
+    </select>
+    <label for="f-food">Еда (можно «ничего»)</label>
+    <select id="f-food">
+      <option value="">ничего</option><option>sandwich</option><option>cake</option><option>soup</option>
+    </select>
+    <label for="f-togo" style="display:flex;align-items:center;gap:.5rem;margin-top:.8rem">
+      <input id="f-togo" type="checkbox" checked style="width:auto"> С собой (to go)
+    </label>
+    <button type="button" id="f-go" style="margin-top:.9rem">Собрать мой заказ</button>
+    <div class="result" id="f-out" hidden>
+      <div class="en" id="f-text"></div>
+      <div class="ru" id="f-tr"></div>
+      <button type="button" class="speak-btn" id="f-say" style="margin-top:.5rem">🔊 Прослушать</button>
+    </div>
+  </div>
+  <p class="footnote">Произнесите свой заказ вслух 3 раза — как будто бариста перед вами.</p>
+</section>
+
+<section>
+  <h2><span class="step">Шаг 3</span> Метод тени — 3 минуты</h2>
+  <p class="lead">Как в <a href="0001-nice-to-meet-you.html">уроке 1</a>: включаете 🔊 и говорите поверх голоса, как эхо. Три круга: глядя на фразы → глядя только на перевод → с закрытыми глазами.</p>
+</section>
+
+<section>
+  <h2><span class="step">Шаг 4</span> Диалог-тренажёр — 4 минуты</h2>
+  <p class="lead">Кофейня в Лондоне. Бариста говорит голосом — выбирайте свою реплику. Ошибка не страшна: будет подсказка и вторая попытка.</p>
+  <div class="dialog-trainer" id="dt1"></div>
+</section>
+
+<section>
+  <h2><span class="step">Шаг 5</span> Проверьте себя — 3 минуты</h2>
+  <div id="quiz"></div>
+</section>
+
+<section>
+  <h2><span class="step">Шаг 6</span> Скажите в микрофон — 2 минуты</h2>
+  <p class="lead">Автопроверка работает в Chrome на Android и компьютере; на iPhone — запишите себя и сравните с образцом.</p>
+  <div class="say-check" data-phrase="I'd like a coffee, please."></div>
+  <div class="say-check" data-phrase="No, that's all, thanks."></div>
+</section>
+
+<section class="source">
+  <div class="tag">Первоисточник на сегодня</div>
+  <p><a href="https://learnenglish.britishcouncil.org/free-resources/speaking">British Council — Speaking skills</a>:
+  ситуативные диалоги с аудио и транскриптами. Найдите тему «еда вне дома / eating out / ordering food» уровня
+  Elementary и послушайте живой заказ — все семь карточек вы услышите в работе.</p>
+</section>
+
+<div class="tipbox">
+  <b>Мини-задание на сегодня (вслух, вне урока):</b> 1) вслух закажите свой настоящий завтрак формулой
+  «I'd like … , please» — три раза; 2) вспомните вслух весь скрипт урока 3: «Hello, this is … speaking.
+  Can you hear me?» — телефонная визитка не должна остыть.
+</div>
+
+<div class="askme">
+  <b>Я — ваш преподаватель, и я рядом.</b> Спросите в чате: «а как заказать без сахара», «что ответить, если
+  говорят Cash only», «проверь мой заказ» — что угодно из урока. Вопрос — тоже практика.
+</div>
+
+<footer class="course">
+  <span><a href="0003-work-call.html">← Урок 3</a> · <a href="../reference/phrasebook-meet-greet.html">📋 Шпаргалка</a></span>
+  <span><a href="../index.html">🏠 Все уроки</a></span>
+</footer>
+
+</main>
+
+<script src="../assets/speak.js"></script>
+<script src="../assets/dictionary.js?v=3"></script>
+<script src="../assets/word-hover.js?v=4"></script>
+<script src="../assets/quiz.js?v=4"></script>
+<script src="../assets/voice-check.js?v=2"></script>
+<script src="../assets/dialog-trainer.js?v=5"></script>
+<script>
+  // --- разминка: повторение урока 3 (созвон) ---
+  renderQuiz(document.getElementById('quiz-warm'), [
+    {
+      q: 'Как представляют себя по телефону в первые секунды?',
+      options: [
+        { t: 'This is Anna speaking.', ok: true },
+        { t: 'I am Anna speaking.' },
+        { t: 'Here is Anna speaking.' }
+      ],
+      why: 'Телефонное правило: «This is + имя», не «I am» — из урока 3.'
+    },
+    {
+      q: '«You\u2019re breaking up» — что это значит?',
+      options: [
+        { t: 'Связь рвётся', ok: true },
+        { t: 'Говорите громче' },
+        { t: 'Перезвоните мне' }
+      ],
+      why: 'breaking up = голос идёт «рывками» из-за связи. Громче — «speak up», перезвоню — «I\u2019ll call you back».'
+    },
+    {
+      q: '«I\u2019ll call you back» — что это значит?',
+      options: [
+        { t: 'Я перезвоню', ok: true },
+        { t: 'Позвоните сами' },
+        { t: 'Я сбрасываю звонок' }
+      ],
+      why: 'call back = перезвонить. Ответ на это — «No problem. Talk soon!»'
+    }
+  ]);
+
+  // --- квиз по новому материалу ---
+  renderQuiz(document.getElementById('quiz'), [
+    {
+      q: 'Вы заказываете кофе. Что говорите?',
+      options: [
+        { t: "I'd like a coffee, please.", ok: true },
+        { t: 'I want a coffee, please.' },
+        { t: 'I am a coffee, please.' }
+      ],
+      why: "I'd like = «я бы хотел» — вежливая формула заказа. «I want» — «я хочу», звучит грубовато. Третий вариант — «я кофе» :)"
+    },
+    {
+      q: 'Бариста спрашивает: «Anything else?» — что он имеет в виду?',
+      options: [
+        { t: '«Что-нибудь ещё?»', ok: true },
+        { t: '«Где вы находитесь?»' },
+        { t: '«Как будете платить?»' }
+      ],
+      why: 'anything else = «что-нибудь ещё». Ответ: «No, that\u2019s all, thanks.»'
+    },
+    {
+      q: '«С собой» — как сказать?',
+      options: [
+        { t: 'To go, please.', ok: true },
+        { t: 'For here, please.' },
+        { t: 'The bill, please.' }
+      ],
+      why: 'to go = с собой; for here = здесь, за столиком; the bill = счёт.'
+    },
+    {
+      q: 'Просите счёт:',
+      options: [
+        { t: 'The bill, please.', ok: true },
+        { t: 'The menu, please.' },
+        { t: 'The card, please.' }
+      ],
+      why: 'bill = счёт (в США — the check). menu — меню, card — карта.'
+    }
+  ]);
+
+  // --- диалог-тренажёр: кофейня ---
+  renderDialog(document.getElementById('dt1'), {
+    title: 'Кофейня в Лондоне',
+    steps: [
+      {
+        say: "Hi there! What can I get you?",
+        options: [
+          { t: "I'd like a coffee, please.", ok: true },
+          { t: 'Nice to meet you, too.' },
+          { t: 'You too! See you later.' }
+        ],
+        why: "«Что вам?» — это заказ. Отвечаем формулой: «I'd like + то, что хотим»."
+      },
+      {
+        say: "Anything else?",
+        options: [
+          { t: "No, that's all, thanks.", ok: true },
+          { t: "Yes, I'm from Moscow." },
+          { t: 'Sorry, see you later.' }
+        ],
+        why: '«Что-то ещё?» — нет, это всё: «No, that\u2019s all, thanks».'
+      },
+      {
+        say: "For here or to go?",
+        options: [
+          { t: 'To go, please.', ok: true },
+          { t: 'Nice day today.' },
+          { t: "I'm from Moscow." }
+        ],
+        why: '«Здесь или с собой?» — нам с собой: «To go, please.»'
+      },
+      {
+        say: "That will be four pounds fifty.",
+        options: [
+          { t: 'Can I pay by card?', ok: true },
+          { t: 'Could you speak up, please?' },
+          { t: 'How are you doing today?' }
+        ],
+        why: 'Назвали сумму — спрашиваем про оплату: «Можно картой?»'
+      },
+      {
+        say: "Sure. Here's your coffee. Have a good day!",
+        options: [
+          { t: 'Thanks, you too!', ok: true },
+          { t: 'Got it, thanks.' },
+          { t: "No, that's all." }
+        ],
+        why: 'На «хорошего дня» отвечаем «и вам!» — you too, как в уроке 2.'
+      }
+    ],
+    finish: 'Заказ целиком: от «что вам?» до «хорошего дня» — всё сказали вы!'
+  });
+
+  // --- конструктор заказа ---
+  document.getElementById('f-go').addEventListener('click', function () {
+    var drink = document.getElementById('f-drink').value;
+    var food = document.getElementById('f-food').value;
+    var togo = document.getElementById('f-togo').checked;
+    var text, tr;
+    if (food) {
+      text = "I'd like a " + drink + " and a " + food + ", please.";
+      tr = 'Я хотел(а) бы ' + ({coffee:'кофе',tea:'чай',juice:'сок',water:'воду'})[drink] +
+           ' и ' + ({sandwich:'сэндвич',cake:'пирожное',soup:'суп'})[food] + ', пожалуйста.';
+    } else {
+      text = "I'd like a " + drink + ", please.";
+      tr = 'Я хотел(а) бы ' + ({coffee:'кофе',tea:'чай',juice:'сок',water:'воду'})[drink] + ', пожалуйста.';
+    }
+    if (togo) { text += ' To go, please.'; tr += ' С собой.'; }
+    var fText = document.getElementById('f-text');
+    fText.textContent = text;
+    addWordHovers(fText);             // переводы слов по наведению
+    document.getElementById('f-tr').textContent = tr;
+    document.getElementById('f-out').hidden = false;
+    document.getElementById('f-say').onclick = function () { speak(text, 0.9); };
+    speak(text, 0.9);
+  });
+</script>
+</body>
+</html>
