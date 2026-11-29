@@ -222,6 +222,29 @@
   }
 
   /* ---------- режим 2: запись и самопроверка ---------- */
+
+  /* Поток микрофона запрашивается ОДИН раз на страницу и переиспользуется
+     всеми карточками и повторными записями. Баг iOS Safari (WebKit):
+     повторный getUserMedia после остановки треков зависает либо молча
+     отдаёт нерабочий трек — отсюда «запись срабатывает только один раз».
+     Живой поток в кэше это обходит; треки не останавливаем между записями. */
+  var micStream = null;
+  function liveMic() {
+    return !!(micStream && micStream.getAudioTracks().some(function (t) { return t.readyState === 'live'; }));
+  }
+  function getMic() {
+    if (liveMic()) return Promise.resolve(micStream);
+    micStream = null;
+    return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+      micStream = s;
+      return s;
+    });
+  }
+  function killMic() {
+    if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
+    micStream = null;
+  }
+
   function buildRecorder(box, phrase, reason) {
     var ui = frame(box, phrase, 'Запись и самопроверка');
     if (reason) {
@@ -235,43 +258,85 @@
     ui.controls.appendChild(recBtn);
     addListenButton(ui.controls, phrase);
 
+    var mr = null;
+    var stopTimer = null;
+
+    function stopRec() {
+      clearTimeout(stopTimer);
+      if (mr && mr.state === 'recording') { try { mr.stop(); } catch (e) {} }
+      recBtn.textContent = '🎤 Записать ещё раз';
+      recBtn.classList.remove('recording');
+    }
+
     recBtn.addEventListener('click', function () {
+      if (mr && mr.state === 'recording') { stopRec(); return; }   // повторное нажатие = стоп
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
         ui.status.className = 'status err';
         ui.status.textContent = 'Запись не поддерживается этим браузером. Просто повторите фразу за образцом 🔊 три раза.';
         return;
       }
       ui.status.className = 'status';
-      ui.status.textContent = 'Записываю… скажите фразу.';
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-        var label = stream.getAudioTracks()[0].label || '';
-        if (isStereoMix(label)) {
-          stream.getTracks().forEach(function (t) { t.stop(); });
+      ui.status.textContent = 'Записываю… скажите фразу и нажмите кнопку ещё раз, чтобы остановить.';
+
+      var guard = setTimeout(function () {   // getUserMedia иногда зависает — не молчим
+        ui.status.className = 'status err';
+        ui.status.textContent = 'Микрофон не отвечает. Обновите страницу и попробуйте ещё раз. Если снова нет — проверьте разрешение: на iPhone Настройки → Safari → Микрофон.';
+      }, 9000);
+
+      getMic().then(function (stream) {
+        var t = stream.getAudioTracks()[0];
+        if (t && t.readyState === 'live') return stream;
+        killMic();                       // кэш умер (баг браузера/пауза) — пересоздаём сразу
+        return getMic();
+      }).then(function (stream) {
+        clearTimeout(guard);
+        var track = stream && stream.getAudioTracks()[0];
+        if (!track || track.readyState !== 'live') {
           ui.status.className = 'status err';
-          ui.status.textContent = 'Записывается «' + label + '» — это звук компьютера, а не ваш голос. Выберите настоящий микрофон: иконка слева от адресной строки → Микрофон (или Windows: Параметры → Система → Звук → Ввод) — и обновите страницу.';
+          ui.status.textContent = 'Микрофон не отвечает. Обновите страницу и попробуйте ещё раз. На iPhone: Настройки → Safari → Микрофон.';
+          return;
+        }
+        if (isStereoMix(track.label)) {
+          killMic();
+          ui.status.className = 'status err';
+          ui.status.textContent = 'Записывается «' + track.label + '» — это звук компьютера, а не ваш голос. Выберите настоящий микрофон: иконка слева от адресной строки → Микрофон (или Windows: Параметры → Система → Звук → Ввод) — и обновите страницу.';
           return;
         }
         var chunks = [];
-        var mr = new MediaRecorder(stream);
-        mr.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+        try { mr = new MediaRecorder(stream); }
+        catch (e) {
+          ui.status.className = 'status err';
+          ui.status.textContent = 'Запись не заводится в этом браузере. Повторите фразу за образцом 🔊 три раза.';
+          return;
+        }
+        mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
         mr.onstop = function () {
-          stream.getTracks().forEach(function (t) { t.stop(); });
-          var blob = new Blob(chunks, { type: mr.mimeType || (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 'audio/webm') });
+          if (!chunks.length) {
+            ui.status.className = 'status err';
+            ui.status.textContent = 'Запись не получилась — нажмите «Записать ещё раз».';
+            return;
+          }
+          var type = mr.mimeType ||
+            (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 'audio/webm');
+          var blob = new Blob(chunks, { type: type });
           ui.extra.innerHTML = '';
           var player = document.createElement('audio');
           player.controls = true;
+          player.setAttribute('playsinline', '');
           player.src = URL.createObjectURL(blob);
           ui.extra.appendChild(player);
           ui.status.className = 'status ok';
           ui.status.textContent = 'Послушайте свою запись и образец 🔊 — звучат похоже? Тогда фраза готова.';
-          player.play().catch(function () {});
+          player.play().catch(function () {});   // если браузер не дал автозапуск — ученик нажмёт ▶ сам
         };
         mr.start();
-        setTimeout(function () { if (mr.state !== 'inactive') mr.stop(); }, 6000);   // до 6 секунд
-        setTimeout(function () { if (mr.state !== 'inactive') mr.stop(); }, 12000);
+        recBtn.textContent = '⏹ Остановить запись';
+        recBtn.classList.add('recording');
+        stopTimer = setTimeout(stopRec, 12000);   // страховочный предел
       }).catch(function (e) {
+        clearTimeout(guard);
         ui.status.className = 'status err';
-        ui.status.textContent = 'Нет доступа к микрофону (' + (e && e.name || 'ошибка') + '). Разрешите его: иконка слева от адресной строки → Микрофон → Разрешить, и нажмите кнопку снова.';
+        ui.status.textContent = 'Нет доступа к микрофону (' + (e && e.name || 'ошибка') + '). Разрешите: значок микрофона в адресной строке → Разрешить. На iPhone: Настройки → Safari → Микрофон.';
       });
     });
   }
@@ -282,7 +347,16 @@
 
   window.renderVoiceChecks = function () {
     document.querySelectorAll('.say-check').forEach(function (box) {
-      buildSpeech(box, box.getAttribute('data-phrase'));
+      var phrase = box.getAttribute('data-phrase');
+      if (!SR) {
+        // iPhone/Safari: распознавания нет — сразу честный режим записи,
+        // без кнопки автопроверки, которая всё равно переключит сюда
+        buildRecorder(box, phrase,
+          'Автопроверка распознаванием работает в Chrome (Android и компьютер). ' +
+          'Здесь — режим записи: скажите фразу, запишите себя и сравните с образцом 🔊.');
+      } else {
+        buildSpeech(box, phrase);
+      }
     });
   };
   document.addEventListener('DOMContentLoaded', window.renderVoiceChecks);

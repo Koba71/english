@@ -164,6 +164,7 @@ button:disabled{opacity:.55;cursor:default}
 .say-check .status{margin-top:.55rem;font-size:.95rem}
 .say-check .status.ok{color:var(--good);font-weight:bold}
 .say-check .status.err{color:var(--bad)}
+.say-check .controls button.recording{background:var(--bad-soft);border-color:var(--bad);font-weight:bold}
 .say-check .heard{margin-top:.3rem;font-size:.9rem;color:var(--muted)}
 .say-check .mode{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:.15rem}
 .say-check audio{margin-top:.55rem;width:100%}
