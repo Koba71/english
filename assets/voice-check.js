@@ -35,14 +35,29 @@
     }
     return d[m][n];
   }
-  function overlap(target, heard) {
-    var t = norm(target).split(' ');
-    var h = norm(heard).split(' ');
-    var hit = 0;
-    t.forEach(function (w) {
-      if (h.some(function (x) { return x === w || lev(w, x) <= 1; })) hit++;
+  /* Сопоставление «с расходом» слов: каждое услышанное слово закрывает только
+     ОДНО слово цели. Без расхода повторяющееся слово («do» в «What do you do?»)
+     засчитывалось дважды — неполная фраза получала 100% и ложное «Отлично». */
+  function matchWords(target, heard) {
+    var words = norm(target).split(' ').filter(Boolean);
+    var h = norm(heard).split(' ').filter(Boolean);
+    var missed = [];
+    words.forEach(function (w) {
+      var idx = -1;
+      for (var i = 0; i < h.length; i++) {
+        if (h[i] === w || lev(w, h[i]) <= 1) { idx = i; break; }
+      }
+      if (idx === -1) missed.push(w); else h.splice(idx, 1);
     });
-    return t.length ? hit / t.length : 0;
+    return { missed: missed, total: words.length };
+  }
+  function overlap(target, heard) {
+    var r = matchWords(target, heard);
+    return r.total ? (r.total - r.missed.length) / r.total : 0;
+  }
+  /* какие слова цели НЕ прозвучали (для строгого вердикта) */
+  function missingWords(target, heard) {
+    return matchWords(target, heard).missed;
   }
   /* «Стерео микшер» / Stereo Mix — запись выходного звука компьютера,
      а не голос ученика: распознавание с ним всегда даёт no-speech */
@@ -170,14 +185,17 @@
                 if (sc > best) { best = sc; bestText = alt; }
               }
             });
-            if (best >= 0.65) {
+            var missing = missingWords(phrase, bestText);
+            if (best >= 0.9) {
               ui.status.className = 'status ok';
-              ui.status.textContent = '✓ Отлично! Вас точно поняли бы.';
+              ui.status.textContent = '✓ Отлично! Полная фраза — вас точно поняли бы.';
               ui.heard.textContent = 'Услышано: «' + bestText.trim() + '»';
             } else {
               ui.status.className = 'status err';
-              ui.status.textContent = 'Почти! Цель: «' + phrase + '»';
-              ui.heard.textContent = 'Услышано: «' + bestText.trim() + '» — повторите за образцом 🔊 и попробуйте ещё раз.';
+              ui.status.textContent = missing.length
+                ? 'Не хватает слов: «' + missing.join(' ') + '». Скажите фразу целиком.'
+                : 'Почти! Скажите фразу целиком, как в образце 🔊.';
+              ui.heard.textContent = 'Услышано: «' + bestText.trim() + '» — цель: «' + phrase + '»';
             }
           }
         };
