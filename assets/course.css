@@ -169,6 +169,18 @@ button:disabled{opacity:.55;cursor:default}
 .say-check .mode{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:.15rem}
 .say-check audio{margin-top:.55rem;width:100%}
 
+/* карточка «скажите по-английски»: на экране только русский, фраза скрыта
+   до попытки (voice-check.js, вид 2) */
+.say-check .ru-prompt{font-size:1.15rem;font-weight:600;line-height:1.4}
+.say-check .secret{margin-top:.3rem;font-size:.9rem;color:var(--muted);letter-spacing:.08em}
+.say-check .phrase[hidden],.say-check .secret[hidden],.say-check .grade[hidden]{display:none}
+.say-check .grade{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.say-check .grade button{font-weight:bold}
+.say-check .grade .grade-ok{border-color:var(--good);color:var(--good)}
+.say-check .grade .grade-no{border-color:var(--bad);color:var(--bad)}
+.say-check.passed{border-color:var(--good)}
+.drill-score{margin-top:1rem;font-size:1.05rem;font-weight:bold;color:var(--accent)}
+
 /* ---------- источник и футер ---------- */
 .source{
   background:var(--card);border:1px solid var(--rule);border-radius:10px;
