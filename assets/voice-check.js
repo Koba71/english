@@ -36,9 +36,13 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var PASS = 0.9;   // порог «Отлично»: фраза должна прозвучать целиком
 
+  /* числа цифрами → словами: распознаватель часто пишет «2 nights» */
+  var NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven',
+    'eight', 'nine', 'ten', 'eleven', 'twelve'];
   function norm(s) {
     return (s || '').toLowerCase().replace(/[\u2018\u2019]/g, "'")
-      .replace(/[^a-z'\s]/g, ' ')
+      .replace(/\b\d{1,2}\b/g, function (d) { return NUMS[+d] || d; })
+      .replace(/[^a-z'\-\s]/g, ' ')   // дефис внутри слова оставляем: «wi-fi»
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -70,10 +74,14 @@
     "we're": 'we are', "you're": 'you are', "they're": 'they are',
     "you've": 'you have', "we've": 'we have', "they've": 'they have'
   };
+  /* raw — слово как его видит ученик («wi-fi» — ОДНО слово: так честен и
+     подсчёт точек, и список недостающих слов); parts — как оно звучит
+     по отдельности: «wi-fi» → ['wi', 'fi'], «i'm» → ['i', 'am'] */
   function wordsOf(text) {           // [{ raw: «i'm», parts: ['i', 'am'] }]
     return norm(text).split(' ').filter(Boolean).map(function (w) {
-      return { raw: w, parts: (CONTR[w] || w).split(' ') };
-    });
+      w = w.replace(/^-+|-+$/g, '');           // крайние дефисы — не часть слова
+      return { raw: w, parts: (CONTR[w] || w).split(/[\s-]+/) };
+    }).filter(function (w) { return /[a-z]/.test(w.raw); });   // без знаков и одиночных апострофов
   }
   /* Сопоставление «с расходом» слов: каждое услышанное слово закрывает только
      ОДНО слово цели. Без расхода повторяющееся слово («do» в «What do you do?»)
@@ -94,6 +102,10 @@
     words.forEach(function (w) {
       if (isFree(w)) return;
       var got = w.parts.every(function (p) { return take(p); });
+      // «wi-fi», «check-out»: распознаватель часто пишет их слитно — «wifi»,
+      // «checkout». Слитный вариант проверяем только у слов с дефисом:
+      // у стяжений («i'm» → «iam») он давал бы ложное совпадение с «am».
+      if (!got && /-/.test(w.raw)) got = take(w.parts.join(''));
       if (!got) missed.push(w.raw);
     });
     words.forEach(function (w) {

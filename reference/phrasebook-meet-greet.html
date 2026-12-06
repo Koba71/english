@@ -3,18 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Шпаргалка · Знакомство и спасательные фразы</title>
+<title>Шпаргалка · Разговорник: знакомство, телефон, кафе, отель</title>
 <link rel="stylesheet" href="../assets/course.css?v=5">
 <style>
-  table.phr{width:100%;border-collapse:collapse;margin:1rem 0}
+  /* Фиксированная раскладка колонок: таблица никогда не шире экрана телефона,
+     длинные слова переносятся. (До 2026-12-06 страница прокручивалась вбок:
+     при автоматической раскладке таблица не сжимается у́же самых длинных слов
+     в трёх колонках.) */
+  table.phr{width:100%;table-layout:fixed;border-collapse:collapse;margin:1rem 0}
   table.phr th{
     text-align:left;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;
     color:var(--muted);border-bottom:2px solid var(--ink);padding:.35rem .5rem;
+    overflow-wrap:anywhere;
   }
-  table.phr td{border-bottom:1px solid var(--rule);padding:.5rem;vertical-align:top}
-  table.phr td.en-cell{font-weight:600;width:42%}
+  table.phr th:first-child{width:40%}
+  table.phr th:nth-child(2){width:28%}
+  table.phr td{border-bottom:1px solid var(--rule);padding:.5rem;vertical-align:top;overflow-wrap:anywhere}
+  table.phr td.en-cell{font-weight:600}
   table.phr td.hint{font-size:.85rem;color:var(--muted)}
   h2{margin-top:2rem}
+  /* телефон: каждая строка — карточка «фраза → перевод → подсказка». Три колонки
+     на узком экране либо рвут слова, либо вылезают вбок; шапку колонок прячем,
+     её линию заменяет верхняя граница таблицы */
+  @media (max-width:600px){
+    table.phr{border-top:2px solid var(--ink)}
+    table.phr tr{display:block;padding:.6rem 0;border-bottom:1px solid var(--rule)}
+    table.phr tr:first-child{display:none}
+    table.phr td{display:block;width:auto;border:none;padding:0}
+    table.phr td:nth-child(2){margin-top:.15rem;color:var(--muted)}
+    table.phr td.hint{margin-top:.15rem}
+  }
   @media print{ h2{margin-top:1rem} }
 </style>
 </head>
@@ -23,8 +41,8 @@
 
 <header class="course">
   <div class="kicker">Разговорный английский · Шпаргалка №1</div>
-  <h1>Знакомство и спасательные фразы</h1>
-  <p class="goal">Печатная карточка к <a href="../lessons/0001-nice-to-meet-you.html">уроку 1</a>, <a href="../lessons/0002-small-talk.html">уроку 2</a>, <a href="../lessons/0003-work-call.html">уроку 3</a> и <a href="../lessons/0004-cafe-order.html">уроку 4</a>. Держите рядом на созвоне и в поездке.</p>
+  <h1>Разговорник: от знакомства до отеля</h1>
+  <p class="goal">Печатная карточка к <a href="../lessons/0001-nice-to-meet-you.html">уроку 1</a>, <a href="../lessons/0002-small-talk.html">уроку 2</a>, <a href="../lessons/0003-work-call.html">уроку 3</a>, <a href="../lessons/0004-cafe-order.html">уроку 4</a> и <a href="../lessons/0005-hotel-check-in.html">уроку 5</a>. Держите рядом на созвоне и в поездке.</p>
   <p class="footnote">🎧 Все фразы озвучены заранее нейроголосом (открывайте через start-lesson.bat). Если звучит системный «робот» — страница открыта с диска.</p>
 </header>
 
@@ -105,6 +123,18 @@
   <tr><td class="en-cell"><span class="en" data-say="The bill, please.">The bill, please.</span></td><td>Счёт, пожалуйста</td><td class="hint">в США — the check, please</td></tr>
 </table>
 
+<h2>8. Отель: заселение</h2>
+<table class="phr">
+  <tr><th>English</th><th>Перевод</th><th>Подсказка</th></tr>
+  <tr><td class="en-cell"><span class="en" data-say="Hello, I have a reservation.">Hello, I have a reservation.</span></td><td>Здравствуйте, у меня бронь</td><td class="hint">reservation = бронь; первая фраза у стойки</td></tr>
+  <tr><td class="en-cell"><span class="en" data-say="Could I see your passport, please?">Could I see your passport, please?</span> → <span class="en" data-say="Sure, here you are.">Sure, here you are.</span></td><td>Можно ваш паспорт? → Конечно, вот</td><td class="hint">here you are = «вот, пожалуйста»</td></tr>
+  <tr><td class="en-cell"><span class="en" data-say="How many nights?">How many nights?</span> → <span class="en" data-say="Two nights, please.">Two nights, please.</span></td><td>На сколько ночей? → На две</td><td class="hint">своё число: three, four, five…</td></tr>
+  <tr><td class="en-cell"><span class="en" data-say="Is breakfast included?">Is breakfast included?</span></td><td>Завтрак включён (в цену)?</td><td class="hint">included = включён в цену</td></tr>
+  <tr><td class="en-cell"><span class="en" data-say="What time is breakfast?">What time is breakfast?</span> / <span class="en" data-say="What time is check-out?">What time is check-out?</span></td><td>Во сколько завтрак? · До какого часа выезд?</td><td class="hint">What time is …?; check-out = выезд, check-in = заезд</td></tr>
+  <tr><td class="en-cell"><span class="en" data-say="Could I have the Wi-Fi password, please?">Could I have the Wi-Fi password, please?</span></td><td>Можно пароль от Wi-Fi?</td><td class="hint">Could I have + что (из кафе)</td></tr>
+  <tr><td class="en-cell"><span class="en" data-say="Could you call a taxi for me, please?">Could you call a taxi for me, please?</span></td><td>Вызовите мне такси</td><td class="hint">Could you + действие — вежливая просьба</td></tr>
+</table>
+
 <div class="askme">
   <b>Забыли фразу?</b> Спросите меня в чате — переведу, озвучу логику и добавим её в эту шпаргалку.
 </div>
@@ -116,7 +146,7 @@
 
 </main>
 <script src="../assets/speak.js"></script>
-<script src="../assets/dictionary.js?v=3"></script>
-<script src="../assets/word-hover.js?v=4"></script>
+<script src="../assets/dictionary.js?v=4"></script>
+<script src="../assets/word-hover.js?v=5"></script>
 </body>
 </html>

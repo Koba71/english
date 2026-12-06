@@ -127,17 +127,17 @@
 </main>
 
 <script src="../assets/speak.js"></script>
-<script src="../assets/dictionary.js?v=3"></script>
-<script src="../assets/word-hover.js?v=4"></script>
+<script src="../assets/dictionary.js?v=4"></script>
+<script src="../assets/word-hover.js?v=5"></script>
 <script src="../assets/quiz.js?v=4"></script>
-<script src="../assets/voice-check.js?v=5"></script>
+<script src="../assets/voice-check.js?v=6"></script>
 <script src="../assets/dialog-trainer.js?v=5"></script>
 <script>
   renderDialog(document.getElementById('dt1'), {
     title: 'Small talk на конференции',
     steps: [
       {
-        say: 'Hi! How are you?',
+        say: "Hi! How are you?",
         options: [
           { t: "I'm good, thanks. And you?", ok: true },
           { t: 'Nice to meet you, too.' },
@@ -146,29 +146,29 @@
         why: 'На «как дела» отвечаем состоянием и возвращаем вопрос.'
       },
       {
-        say: 'What do you do?',
+        say: "What do you do?",
         options: [
           { t: 'I work in IT.', ok: true },
-          { t: "I'm from Moscow." },
+          { t: 'I am from Moscow.' },
           { t: 'My name is Anna.' }
         ],
         why: 'Это вопрос о работе. Про город и имя — другие вопросы.'
       },
       {
-        say: 'Where are you from?',
+        say: "Where are you from?",
         options: [
-          { t: "I'm from Moscow.", ok: true },
+          { t: 'I am from Moscow.', ok: true },
           { t: 'I work in IT.' },
           { t: 'My name is Anna.' }
         ],
-        why: 'From = «из». Отвечаем городом.'
+        why: 'From = «из». Отвечаем городом: «I\u2019m from Moscow» или полнее — «I am from Moscow».'
       },
       {
-        say: 'It was nice talking to you!',
+        say: "It was nice talking to you!",
         options: [
           { t: 'You too! See you later!', ok: true },
           { t: 'Nice to meet you, too.' },
-          { t: 'Nice weather today, right?' }
+          { t: "Nice weather today, isn't it?" }
         ],
         why: 'На прощание отвечаем «You too…». «Meet you» — только при знакомстве.'
       }
@@ -181,10 +181,10 @@
       q: 'Коллега спрашивает: «What do you do?» — ваш ответ?',
       options: [
         { t: 'I work in IT.', ok: true },
-        { t: "I'm from Moscow." },
+        { t: 'I am from Moscow.' },
         { t: 'My name is Anna.' }
       ],
-      why: '«What do you do?» — вопрос о работе и профессии.'
+      why: '«What do you do?» — вопрос о работе и профессии. «I am from Moscow» — ответ на вопрос «Where are you from?», «My name is Anna» — на «What\u2019s your name?»'
     },
     {
       q: 'Что означает вопрос «What do you do?»',

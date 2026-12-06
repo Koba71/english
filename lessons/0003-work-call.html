@@ -152,10 +152,10 @@
 </main>
 
 <script src="../assets/speak.js"></script>
-<script src="../assets/dictionary.js?v=3"></script>
-<script src="../assets/word-hover.js?v=4"></script>
+<script src="../assets/dictionary.js?v=4"></script>
+<script src="../assets/word-hover.js?v=5"></script>
 <script src="../assets/quiz.js?v=4"></script>
-<script src="../assets/voice-check.js?v=5"></script>
+<script src="../assets/voice-check.js?v=6"></script>
 <script src="../assets/dialog-trainer.js?v=5"></script>
 <script>
   // --- разминка: повторение уроков 1–2 (варианты одинаковой длины по словам) ---
@@ -246,10 +246,10 @@
         say: "Hello? Hello, can you hear me?",
         options: [
           { t: 'Yes, I can hear you well.', ok: true },
-          { t: "Sorry, I didn't catch that." },
-          { t: 'Nice to meet you, too.' }
+          { t: "Sorry, I didn't catch your name." },
+          { t: 'Nice to meet you too, Mike.' }
         ],
-        why: 'Сначала подтверждаем связь: «слышу хорошо». Остальные фразы — про другое.'
+        why: 'Сначала подтверждаем связь: «слышу хорошо». Остальные фразы — про другое: имя здесь не спрашивают, а «Nice to meet you» говорят при знакомстве.'
       },
       {
         say: "Great! This is Mike from the London office.",
@@ -283,7 +283,7 @@
         options: [
           { t: 'No problem. Talk soon!', ok: true },
           { t: 'No problem. Good morning!' },
-          { t: 'No problem. Who is it?' }
+          { t: "No problem. Who's calling?" }
         ],
         why: '«Talk soon!» — «до связи», стандартный конец оборванного звонка.'
       }

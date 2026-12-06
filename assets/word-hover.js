@@ -31,6 +31,7 @@
   function translate(token) {
     var w = token.replace(/^[^\p{L}\p{N}'’]+|[^\p{L}\p{N}'’]+$/gu, '');
     if (!w) return null;
+    w = w.replace(/[\u2018\u2019]/g, "'");   // «that’s» в пояснениях = «that's» в словаре
     var d = window.COURSE_DICT_EXACT;
     if (d && d[w]) return d[w];
     d = window.COURSE_DICT;
