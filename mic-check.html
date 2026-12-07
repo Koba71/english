@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка микрофона и распознавания</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙</text></svg>">
+<link rel="stylesheet" href="assets/course.css?v=5">
+<style>
+  .diag{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:1rem 1.1rem;margin:1rem 0}
+  .diag h3{margin:0 0 .3rem}
+  .diag p{font-size:.95rem}
+  .diag .st{margin:.6rem 0 0;font-size:1rem;line-height:1.45}
+  .diag .st.ok{color:var(--good);font-weight:bold}
+  .diag .st.bad{color:var(--bad);font-weight:bold}
+  .diag button{margin-top:.4rem}
+  .meter{height:22px;border:1px solid var(--rule);border-radius:6px;background:#f0ede7;overflow:hidden;margin-top:.7rem}
+  .meter i{display:block;height:100%;width:0;background:var(--good);transition:width .08s}
+  #log{font-family:Consolas,monospace;font-size:.8rem;background:#2b2925;color:#e8e4dc;border-radius:8px;padding:.8rem 1rem;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;margin-top:.6rem}
+  .info{font-size:.9rem;color:var(--muted);word-break:break-word}
+  audio{width:100%;margin-top:.6rem}
+</style>
+</head>
+<body>
+<main>
+
+<header class="course">
+  <div class="kicker">Разговорный английский · Сервис</div>
+  <h1>Проверка микрофона и распознавания</h1>
+  <p class="goal">Пройдите три шага по порядку (около минуты), затем нажмите «Скопировать отчёт» и пришлите его преподавателю в чат.</p>
+</header>
+
+<section class="diag" id="s0">
+  <h3>Браузер</h3>
+  <div class="info" id="i0">Собираю данные…</div>
+</section>
+
+<section class="diag">
+  <h3>1. Микрофон слышит вас?</h3>
+  <p>Нажмите и говорите что-нибудь 8 секунд — полоска должна прыгать от голоса.<br>
+  Если браузер спросит разрешение — нажмите «Разрешить» / «ОК».</p>
+  <button type="button" id="b1">🎤 Проверить микрофон (8 сек)</button>
+  <div class="meter"><i id="m1"></i></div>
+  <div class="st" id="t1">Ещё не проверяли.</div>
+</section>
+
+<section class="diag">
+  <h3>2. Распознавание речи</h3>
+  <p>Нажмите и скажите пару фраз по-английски, например «Nice to meet you» и «I have a reservation».
+  Пауза между фразами — 2–3 секунды. Тест идёт до 20 секунд и сам перезапускает распознаватель, как карточки в уроке.</p>
+  <button type="button" id="b2">🎙 Проверить распознавание (до 20 сек)</button>
+  <div class="st" id="t2">Ещё не проверяли.</div>
+</section>
+
+<section class="diag">
+  <h3>3. Запись и воспроизведение</h3>
+  <p>Нажмите, скажите фразу — через 5 секунд запись проиграется. Слышите себя — микрофон точно в порядке.</p>
+  <button type="button" id="b3">⏺ Записать 5 секунд</button>
+  <div class="st" id="t3">Ещё не проверяли.</div>
+  <div id="a3"></div>
+</section>
+
+<section class="diag">
+  <h3>Журнал</h3>
+  <div id="log">— журнал пуст —</div>
+  <button type="button" id="bc">📋 Скопировать отчёт</button>
+  <div class="st" id="tc"></div>
+</section>
+
+<footer class="course"><span><a href="index.html">🏠 Все уроки</a></span></footer>
+
+</main>
+<script>
+(function () {
+  var lines = [];
+  function log(s) {
+    lines.push(s);
+    var el = document.getElementById('log');
+    el.textContent = lines.join('\n');
+    el.scrollTop = el.scrollHeight;
+  }
+  function st(id, cls, text) {
+    var e = document.getElementById(id);
+    e.className = 'st' + (cls ? ' ' + cls : '');
+    e.textContent = text;
+    if (cls) log('ИТОГ ' + id.slice(1).toUpperCase() + ': ' + text);   // промежуточные «слушаю» не пишем
+  }
+
+  /* --- 0. браузер --- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var ua = navigator.userAgent;
+  var IS_IOS = /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  var inApp = (ua.match(/FBAN|FBAV|Instagram|Telegram|VK|WhatsApp|Yandex|YaBrowser|Snapchat|Twitter|Line\/|WeChat/i) || [])[0];
+  var where = standalone ? 'с экрана «Домой» (как приложение)' : inApp ? 'внутри приложения («' + inApp + '») — здесь распознавание часто не работает, откройте урок в самом Safari' : 'в браузере';
+  var info = [
+    'Устройство: ' + (IS_IOS ? 'iPhone / iPad' : 'не iPhone'),
+    'Открыто: ' + where,
+    'Браузер: ' + ua,
+    'Адрес: ' + location.host + (location.protocol === 'https:' ? ' (https)' : ' (' + location.protocol + ')'),
+    'Распознавание речи (webkitSpeechRecognition): ' + (SR ? 'есть' : 'НЕТ'),
+    'Доступ к микрофону (getUserMedia): ' + (navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? 'есть' : 'НЕТ'),
+    'Запись (MediaRecorder): ' + (window.MediaRecorder ? 'есть' : 'НЕТ'),
+    'Веб-аудио (AudioContext): ' + (window.AudioContext || window.webkitAudioContext ? 'есть' : 'НЕТ')
+  ];
+  document.getElementById('i0').textContent = info.join('\n');
+  info.forEach(log);
+
+  var gumCalls = 0;
+  var cache = null;                 // живой поток для шагов 1 и 3 — один на страницу (как в уроках)
+  function live(s) { return !!(s && s.getAudioTracks().some(function (t) { return t.readyState === 'live'; })); }
+  function gum() {
+    gumCalls++;
+    log('Запрос микрофона (getUserMedia) №' + gumCalls + '…');
+    var done = false;
+    var guard = setTimeout(function () { if (!done) { done = true; log('… микрофон не отвечает уже 9 с'); } }, 9000);
+    return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+      clearTimeout(guard);
+      if (done) { log('… микрофон ответил позже 9 с'); return s; }
+      done = true;
+      log('… микрофон получен: «' + ((s.getAudioTracks()[0] || {}).label || 'без имени') + '»');
+      return s;
+    }, function (e) {
+      clearTimeout(guard); done = true;
+      log('… ОТКАЗ: ' + (e && e.name || e));
+      throw e;
+    });
+  }
+  function isMix(label) { return /микшер|stereo\s*mix|смешан|what you hear/i.test(label || ''); }
+
+  /* --- 1. микрофон + уровень --- */
+  document.getElementById('b1').addEventListener('click', function () {
+    st('t1', '', 'Слушаю 8 секунд — говорите!');
+    var ctx;
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+    (live(cache) ? Promise.resolve(cache) : gum()).then(function (stream) {
+      cache = stream;
+      var label = (stream.getAudioTracks()[0] || {}).label || '';
+      if (isMix(label)) st('t1', 'bad', 'Выбрано «' + label + '» — это звук самого компьютера, а не ваш голос. Выберите настоящий микрофон.');
+      if (!ctx) { st('t1', '', 'Уровень показать нельзя (нет Web Audio), но микрофон получен: «' + label + '»'); return; }
+      var an = ctx.createAnalyser();
+      an.fftSize = 512;
+      ctx.createMediaStreamSource(stream).connect(an);
+      var data = new Uint8Array(an.fftSize);
+      var peak = 0, t0 = Date.now();
+      (function loop() {
+        an.getByteTimeDomainData(data);
+        var sum = 0;
+        for (var i = 0; i < data.length; i++) { var v = (data[i] - 128) / 128; sum += v * v; }
+        var rms = Math.sqrt(sum / data.length);
+        if (rms > peak) peak = rms;
+        document.getElementById('m1').style.width = Math.min(100, Math.round(rms * 320)) + '%';
+        if (Date.now() - t0 < 8000) return requestAnimationFrame(loop);
+        document.getElementById('m1').style.width = '0';
+        var heard = peak > 0.012;
+        log('Максимальный уровень за 8 с: ' + peak.toFixed(4) + (heard ? ' — микрофон слышит звук' : ' — тишина: микрофон звука не уловил'));
+        st('t1', heard ? 'ok' : 'bad', heard
+          ? 'Микрофон слышит вас ✓ («' + label + '»). Переходите к шагу 2.'
+          : 'Звука не уловлено. Если вы говорили — микрофон заглушен или выбрано не то устройство. Переходите к шагу 2 всё равно.');
+      })();
+    }).catch(function (e) {
+      st('t1', 'bad', 'Нет доступа к микрофону (' + (e && e.name || 'ошибка') + '). Разрешите: на iPhone — Настройки → Приложения → Safari → Микрофон; на компьютере — значок замка слева от адреса → Микрофон.');
+    });
+  });
+
+  /* --- 2. распознавание: как в карточках урока --- */
+  var running = false;
+  document.getElementById('b2').addEventListener('click', function () {
+    if (running) return;
+    if (!SR) { st('t2', 'bad', 'В этом браузере нет распознавания речи. Автопроверка здесь невозможна — карточки предложат запись.'); return; }
+    st('t2', '', '…');
+    log('ТЕСТ 2: старт. Слушаю — говорите по-английски!');
+    // как в уроке: первый раз явно просим микрофон (иначе Safari не распознаёт), затем останавливаем треки
+    (live(cache) ? Promise.resolve() : gum().then(function (s) { s.getTracks().forEach(function (t) { t.stop(); }); }))
+      .then(runTest, function () { st('t2', 'bad', 'Нет доступа к микрофону — распознавание не проверить. См. шаг 1.'); });
+  });
+  function runTest() {
+    var all = Date.now(), sessions = 0, finals = 0, interims = 0, started = 0, errs = [];
+    running = true;
+    function finish() {
+      running = false;
+      var sec = ((Date.now() - all) / 1000).toFixed(0);
+      if (finals) st('t2', 'ok', 'Распознавание работает ✓ Итоговых фраз: ' + finals + ', черновиков: ' + interims + ', сессий: ' + sessions + ', за ' + sec + ' с.');
+      else if (started) st('t2', 'bad', 'Микрофон включается, но речь не распознана: было ' + started + ' запусков, результатов — 0.' + (errs.length ? ' Ошибки: ' + errs.join(', ') + '.' : ' Если вы говорили — распознаватель вас не слышит.'));
+      else st('t2', 'bad', 'Сервис распознавания не отвечает: событие start не пришло ни разу (' + sessions + ' запусков).' + (errs.length ? ' Ошибки: ' + errs.join(', ') + '.' : '') + ' На iPhone проверьте, включён ли Siri.');
+      log('ТЕСТ 2: завершён за ' + sec + ' с; сессий ' + sessions + ', start ' + started + ', итогов ' + finals + ', черновиков ' + interims + ', ошибок ' + errs.length);
+    }
+    function begin() {
+      sessions++;
+      var rec = new SR(), n = sessions, st0 = 0, seen = {}, dead = false;
+      rec.lang = 'en-US';
+      rec.interimResults = true;
+      rec.maxAlternatives = 5;
+      rec.continuous = !IS_IOS;
+      function mark(ev) {
+        var at = st0 ? ((Date.now() - st0) / 1000).toFixed(1) : '0.0';
+        log('  сессия ' + n + ' +' + at + ' с  ' + ev);
+      }
+      ['start', 'audiostart', 'soundstart', 'speechstart', 'speechend', 'soundend', 'audioend'].forEach(function (name) {
+        rec['on' + name] = function () {
+          seen[name] = true;
+          if (name === 'start') { started++; st('t2', '', 'Микрофон включён — говорите по-английски! (' + ((Date.now() - all) / 1000).toFixed(0) + ' с)'); }
+          mark(name);
+        };
+      });
+      rec.onresult = function (e) {
+        for (var i = e.resultIndex; i < e.results.length; i++) {
+          var r = e.results[i];
+          if (r.isFinal) finals++; else interims++;
+          mark((r.isFinal ? 'ИТОГ  «' : 'черновик «') + r[0].transcript.trim() + '»');
+        }
+      };
+      rec.onerror = function (e) { var c = (e && e.error) || '?'; if (c !== 'aborted') errs.push(c); mark('ОШИБКА ' + c + (c === 'not-allowed' ? ' (нет доступа к микрофону)' : c === 'service-not-allowed' ? ' (распознавание запрещено: на iPhone включите Siri и «Распознавание речи» для Safari)' : '')); };
+      rec.onend = function () {
+        mark('end');
+        if (!dead && Date.now() - all < 20000 && sessions < 4) { log('  → перезапуск, как в карточке'); setTimeout(begin, 300); }
+        else finish();
+      };
+      st0 = Date.now();
+      try { rec.start(); mark('start() вызван'); }
+      catch (e) { mark('start() бросил исключение: ' + (e && e.message)); errs.push('exception'); finish(); return; }
+      setTimeout(function () {
+        if (seen.end) return;
+        if (!seen.start) { dead = true; mark('… ' + (IS_IOS ? 25 : 8) + ' с прошло, события start нет — сервис молчит, останавливаю'); try { rec.abort(); } catch (e) {} setTimeout(finish, 600); }
+      }, IS_IOS ? 25000 : 8000);
+    }
+    begin();
+  }
+
+  /* --- 3. запись --- */
+  document.getElementById('b3').addEventListener('click', function () {
+    if (!window.MediaRecorder) { st('t3', 'bad', 'Запись не поддерживается этим браузером.'); return; }
+    st('t3', '', 'Записываю 5 секунд — говорите!');
+    (live(cache) ? Promise.resolve(cache) : gum()).then(function (stream) {
+      cache = stream;
+      var mr, chunks = [];
+      try { mr = new MediaRecorder(stream); } catch (e) { st('t3', 'bad', 'Запись не заводится в этом браузере.'); return; }
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop = function () {
+        if (!chunks.length) { st('t3', 'bad', 'Запись пустая — микрофон не отдал звук.'); log('ТЕСТ 3: запись пустая'); return; }
+        var a = document.createElement('audio');
+        a.controls = true;
+        a.setAttribute('playsinline', '');
+        a.src = URL.createObjectURL(new Blob(chunks, { type: mr.mimeType || 'audio/webm' }));
+        document.getElementById('a3').innerHTML = '';
+        document.getElementById('a3').appendChild(a);
+        log('ТЕСТ 3: записано ' + (mr.mimeType || 'без типа') + ', ' + chunks.length + ' кусков; слушаю запись');
+        st('t3', 'ok', 'Записано (' + (mr.mimeType || 'формат неизвестен') + '). Проигрываю — слышите себя?');
+        a.play().catch(function () {});
+      };
+      mr.start();
+      log('ТЕСТ 3: запись началась');
+      setTimeout(function () { if (mr.state !== 'inactive') mr.stop(); }, 5000);
+    }).catch(function () { st('t3', 'bad', 'Нет доступа к микрофону.'); });
+  });
+
+  /* --- отчёт --- */
+  document.getElementById('bc').addEventListener('click', function () {
+    var report = 'ПРОВЕРКА МИКРОФОНА (курс английского)\n' + info.join('\n') + '\n\nЖУРНАЛ:\n' + lines.join('\n');
+    var write = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(report) : Promise.reject();
+    write.then(function () { document.getElementById('tc').textContent = 'Отчёт скопирован — вставьте его в чат преподавателю.'; })
+      .catch(function () {
+        var ta = document.createElement('textarea');
+        ta.value = report;
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        document.getElementById('tc').textContent = ok ? 'Отчёт скопирован — вставьте его в чат преподавателю.' : 'Не получилось скопировать — прокрутите журнал вниз и скопируйте текст вручную.';
+      });
+  });
+})();
+</script>
+</body>
+</html>
